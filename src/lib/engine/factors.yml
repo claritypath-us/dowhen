@@ -1,0 +1,18 @@
+# How the activity editor names each condition, and the numbers it starts with.
+# ends: low (less is better) | high (more is better) | both
+- { id: temperature, label: Temperature, unit: "°F", ends: both, note: As it feels outside., ideal: [55, 78], limit: [35, 92] }
+- { id: rain, label: Chance of rain, unit: "%", ends: low, ideal: [0, 15], limit: [~, 50] }
+- { id: clouds, label: Clouds, unit: "%", ends: both, ideal: [0, 40], limit: [~, 100] }
+- { id: wind, label: Wind, unit: mph, ends: both, ideal: [0, 10], limit: [~, 25] }
+- { id: gusts, label: Wind gusts, unit: mph, ends: low, ideal: [0, 15], limit: [~, 30] }
+- { id: humidity, label: Humidity, unit: "%", ends: both, ideal: [0, 60], limit: [~, 90] }
+- { id: rain_before, label: Rain in the past day, unit: inches, ends: low, note: How wet the ground will be., ideal: [0, 0.1], limit: [~, 0.5] }
+- { id: rain_after, label: Chance of rain in the next day, unit: "%", ends: low, ideal: [0, 20], limit: [~, 60] }
+- { id: air_quality, label: Air quality index, unit: US AQI, ends: low, note: Known about five days ahead., ideal: [0, 50], limit: [~, 150] }
+- { id: uv, label: UV index, unit: "", ends: low, ideal: [0, 5], limit: [~, 10] }
+- { id: visibility, label: Visibility, unit: miles, ends: high, ideal: [8, ~], limit: [2, ~] }
+- { id: dew_margin, label: Dew margin, unit: "°F", ends: high, note: Air temperature above the dew point. Near zero fogs optics., ideal: [7, ~], limit: [2, ~] }
+- { id: moonlight, label: Moonlight, unit: "%", ends: both, note: How much of the Moon is lit while it is up., ideal: [0, 10], limit: [~, 60] }
+- { id: jet_stream, label: Jet stream, unit: mph, ends: low, note: Fast air high up blurs planets., ideal: [0, 45], limit: [~, 110] }
+- { id: target_height, label: Target height, unit: degrees up, ends: high, target: true, ideal: [40, ~], limit: [20, ~] }
+- { id: moon_distance, label: Target distance from the Moon, unit: degrees, ends: high, target: true, ideal: [60, ~], limit: [20, ~] }

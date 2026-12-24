@@ -1,0 +1,38 @@
+# Settings for this deployment. Everything here ships to the browser: no secrets.
+google:
+  # OAuth client ID of type "Web application" (public by design; there is no client secret here).
+  # Empty: Google sign-in is off and people add events through the pages under `calendars` instead.
+  # Setup steps: README.md, "Google sign-in".
+  client_id: ""
+  script_url: https://accounts.google.com/gsi/client
+  # calendar.events.owned: events on calendars the user owns. Nothing wider.
+  scopes:
+    - openid
+    - email
+    - profile
+    - https://www.googleapis.com/auth/calendar.events.owned
+  calendar_id: primary
+  calendar_api: https://www.googleapis.com/calendar/v3
+  userinfo_url: https://www.googleapis.com/oauth2/v3/userinfo
+
+# New-event pages, opened filled in. These need no sign-in to this app.
+calendars:
+  google: { name: Google Calendar, url: https://calendar.google.com/calendar/render }
+  # Personal accounts. Work and school ones use https://outlook.office.com/calendar/0/action/compose
+  microsoft: { name: Microsoft Outlook, url: https://outlook.live.com/calendar/0/action/compose }
+  yahoo: { name: Yahoo Calendar, url: https://calendar.yahoo.com/ }
+
+# Open-Meteo is free for non-commercial use only. A paid plan uses other hosts plus an API key.
+weather:
+  forecast_url: https://api.open-meteo.com/v1/forecast
+  air_quality_url: https://air-quality-api.open-meteo.com/v1/air-quality
+  geocoding_url: https://geocoding-api.open-meteo.com/v1/search
+  forecast_days: 16
+  air_quality_days: 7
+  refresh_minutes: 60
+
+calendar:
+  # Hours scoring at least this (0-100) are shaded as ideal.
+  ideal_from: 70
+  # A calendar day runs from this hour to the same hour next morning, so a night stays whole.
+  day_starts_at: 6

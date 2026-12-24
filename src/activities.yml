@@ -1,0 +1,320 @@
+# What each activity needs. This file decides what the calendar shades for the
+# built-in activities. People can change or add their own in the app, in this same
+# format; those are saved in their browser, not here.
+# Edit, then run `npm test` to check it.
+#
+# Every condition has:
+#   ideal  - full marks inside this range        [low, high], ~ means no bound
+#   limit  - zero marks at or beyond this range  (between the two it fades)
+#   weight - must (a bad value rules the hour out) | matters | nice
+#
+# Conditions and their units:
+#   temperature   feels-like, F          humidity       %
+#   clouds        %                      dew_margin     F above dew point (low = foggy optics)
+#   rain          chance, %              visibility     miles
+#   rain_before   inches, past 24 h      uv             index
+#   rain_after    chance, %, next 24 h   air_quality    US index (known about 5 days ahead)
+#   wind, gusts   mph                    jet_stream     mph, 6 miles up (fast = blurry planets)
+#   moonlight     % lit while it is up   moon_distance  degrees from the target
+#   target_height degrees above the horizon
+#
+# Other settings:
+#   hours  usual length, used for the calendar event
+#   light  day | golden | dusk | dark (defined just below)
+#   time   only between these hours, 0-23; may cross midnight
+#   days   only on these: [sat, sun]
+#   uses   start from a set under `shared`; anything in `when` replaces it
+#   target a planet or the Moon by name, or [right ascension h, declination deg] J2000
+
+# Sun height in degrees.
+light:
+  day: { ideal: [5, ~], limit: [-1, ~] }
+  golden: { ideal: [-3, 6], limit: [-6, 12] }
+  dusk: { ideal: [~, -6], limit: [~, 0] }
+  dark: { ideal: [~, -18], limit: [~, -12] }
+
+shared:
+  # Bright, so moonlight is no problem. Height and steady air decide.
+  planet:
+    light: dusk
+    hours: 1
+    when:
+      clouds: { ideal: [0, 20], limit: [~, 60], weight: must }
+      target_height: { ideal: [40, ~], limit: [15, ~], weight: must }
+      jet_stream: { ideal: [0, 45], limit: [~, 110], weight: matters }
+      gusts: { ideal: [0, 12], limit: [~, 25], weight: matters }
+  # Faint and full-colour: needs a dark, clear, Moon-free sky.
+  galaxy:
+    light: dark
+    hours: 3
+    when:
+      clouds: { ideal: [0, 10], limit: [~, 40], weight: must }
+      target_height: { ideal: [45, ~], limit: [20, ~], weight: must }
+      moonlight: { ideal: [0, 10], limit: [~, 60], weight: must }
+      moon_distance: { ideal: [80, ~], limit: [30, ~], weight: matters }
+      gusts: { ideal: [0, 10], limit: [~, 22], weight: matters }
+      dew_margin: { ideal: [7, ~], limit: [2, ~], weight: nice }
+  # Narrowband filters cut most moonlight, so only a nearby Moon hurts.
+  nebula:
+    light: dark
+    hours: 3
+    when:
+      clouds: { ideal: [0, 10], limit: [~, 40], weight: must }
+      target_height: { ideal: [40, ~], limit: [20, ~], weight: must }
+      moon_distance: { ideal: [60, ~], limit: [20, ~], weight: must }
+      moonlight: { ideal: [0, 50], limit: [~, 100], weight: nice }
+      gusts: { ideal: [0, 10], limit: [~, 22], weight: matters }
+      dew_margin: { ideal: [7, ~], limit: [2, ~], weight: nice }
+
+groups:
+  - name: Outdoors
+    color: "#a9dcc0"
+    activities:
+      - id: hiking
+        name: Hiking
+        icon: 🥾
+        hours: 4
+        light: day
+        when:
+          temperature: { ideal: [50, 74], limit: [32, 90], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 50], weight: must }
+          clouds: { ideal: [0, 50], limit: [~, 100], weight: matters }
+          rain_before: { ideal: [0, 0.1], limit: [~, 0.6], weight: nice }
+          wind: { ideal: [0, 12], limit: [~, 28], weight: nice }
+      - id: running
+        name: Running
+        icon: 🏃
+        hours: 1
+        time: [6, 21]
+        when:
+          temperature: { ideal: [41, 63], limit: [18, 84], weight: must }
+          rain: { ideal: [0, 20], limit: [~, 70], weight: must }
+          air_quality: { ideal: [0, 50], limit: [~, 120], weight: matters }
+          wind: { ideal: [0, 10], limit: [~, 25], weight: nice }
+      - id: cycling
+        name: Cycling
+        icon: 🚴
+        hours: 2
+        light: day
+        when:
+          temperature: { ideal: [54, 79], limit: [38, 93], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 45], weight: must }
+          wind: { ideal: [0, 10], limit: [~, 22], weight: must }
+      - id: kayaking
+        name: Kayaking
+        icon: 🛶
+        hours: 3
+        light: day
+        when:
+          temperature: { ideal: [68, 88], limit: [54, 98], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 40], weight: must }
+          gusts: { ideal: [0, 10], limit: [~, 22], weight: must }
+      - id: fishing
+        name: Fishing
+        icon: 🎣
+        hours: 3
+        light: day
+        when:
+          temperature: { ideal: [50, 80], limit: [35, 95], weight: must }
+          rain: { ideal: [0, 25], limit: [~, 60], weight: must }
+          clouds: { ideal: [30, 100], limit: [0, ~], weight: nice }
+          wind: { ideal: [0, 10], limit: [~, 20], weight: must }
+      - id: golf
+        name: Golf
+        icon: ⛳
+        hours: 4
+        light: day
+        when:
+          temperature: { ideal: [58, 82], limit: [42, 95], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 45], weight: must }
+          wind: { ideal: [0, 10], limit: [~, 22], weight: matters }
+      - id: tennis
+        name: Tennis
+        icon: 🎾
+        hours: 2
+        light: day
+        when:
+          temperature: { ideal: [52, 80], limit: [40, 92], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 35], weight: must }
+          wind: { ideal: [0, 8], limit: [~, 18], weight: must }
+      - id: swimming
+        name: Outdoor swimming
+        icon: 🏊
+        hours: 2
+        light: day
+        when:
+          temperature: { ideal: [82, 98], limit: [72, 108], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 40], weight: must }
+          uv: { ideal: [0, 6], limit: [~, 11], weight: nice }
+      - id: picnic
+        name: Picnic or barbecue
+        icon: 🧺
+        hours: 2
+        time: [11, 20]
+        when:
+          temperature: { ideal: [64, 82], limit: [54, 92], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 40], weight: must }
+          wind: { ideal: [0, 8], limit: [~, 19], weight: matters }
+      - id: birding
+        name: Birdwatching
+        icon: 🐦
+        hours: 2
+        light: day
+        time: [6, 11]
+        when:
+          temperature: { ideal: [40, 78], limit: [22, 90], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 50], weight: must }
+          wind: { ideal: [0, 8], limit: [~, 20], weight: must }
+      - id: kite
+        name: Flying a kite
+        icon: 🪁
+        hours: 1
+        light: day
+        when:
+          wind: { ideal: [9, 18], limit: [5, 26], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 35], weight: must }
+          temperature: { ideal: [50, 85], limit: [35, 95], weight: matters }
+      - id: sunset
+        name: Golden-hour photos
+        icon: 📷
+        hours: 1
+        light: golden
+        when:
+          # Some cloud colours better than an empty sky.
+          clouds: { ideal: [20, 60], limit: [0, 100], weight: matters }
+          rain: { ideal: [0, 15], limit: [~, 50], weight: must }
+
+  - name: Chores
+    color: "#f7d794"
+    activities:
+      - id: mowing
+        name: Mow the lawn
+        icon: 🌱
+        hours: 1
+        light: day
+        time: [9, 19]
+        when:
+          rain_before: { ideal: [0, 0.05], limit: [~, 0.3], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 50], weight: must }
+          temperature: { ideal: [50, 80], limit: [40, 95], weight: must }
+      - id: gardening
+        name: Gardening
+        icon: 🪴
+        hours: 2
+        light: day
+        when:
+          temperature: { ideal: [52, 78], limit: [40, 90], weight: must }
+          rain: { ideal: [0, 20], limit: [~, 55], weight: must }
+          rain_before: { ideal: [0, 0.4], limit: [~, 1.2], weight: matters }
+      - id: carwash
+        name: Wash the car
+        icon: 🚗
+        hours: 1
+        time: [9, 18]
+        when:
+          rain_after: { ideal: [0, 20], limit: [~, 60], weight: must }
+          rain: { ideal: [0, 15], limit: [~, 45], weight: must }
+          temperature: { ideal: [54, 82], limit: [42, 95], weight: must }
+      - id: laundry
+        name: Dry laundry outside
+        icon: 🧦
+        hours: 4
+        light: day
+        when:
+          rain: { ideal: [0, 10], limit: [~, 35], weight: must }
+          humidity: { ideal: [0, 55], limit: [~, 85], weight: must }
+          wind: { ideal: [4, 15], limit: [0, 28], weight: nice }
+      - id: painting
+        name: Paint or stain outdoors
+        icon: 🎨
+        hours: 4
+        light: day
+        when:
+          temperature: { ideal: [55, 82], limit: [48, 90], weight: must }
+          rain_before: { ideal: [0, 0.02], limit: [~, 0.15], weight: must }
+          rain_after: { ideal: [0, 15], limit: [~, 45], weight: must }
+          humidity: { ideal: [40, 70], limit: [15, 88], weight: matters }
+      - id: windows
+        name: Clean windows
+        icon: 🪟
+        hours: 2
+        light: day
+        when:
+          # Direct sun leaves streaks, so cloud is welcome.
+          clouds: { ideal: [40, 100], limit: [0, ~], weight: matters }
+          rain_after: { ideal: [0, 25], limit: [~, 65], weight: must }
+          temperature: { ideal: [50, 80], limit: [40, 92], weight: must }
+      - id: gutters
+        name: Clean gutters
+        icon: 🍂
+        hours: 2
+        light: day
+        when:
+          rain_before: { ideal: [0, 0.02], limit: [~, 0.2], weight: must }
+          rain: { ideal: [0, 10], limit: [~, 35], weight: must }
+          gusts: { ideal: [0, 12], limit: [~, 24], weight: must }
+          temperature: { ideal: [45, 80], limit: [35, 92], weight: must }
+
+  - name: Moon and planets
+    color: "#f3bfa5"
+    activities:
+      - { id: moon, name: Moon, icon: 🌙, uses: planet, target: Moon }
+      - { id: saturn, name: Saturn, icon: 🪐, uses: planet, target: Saturn }
+      - { id: jupiter, name: Jupiter, icon: 🟠, uses: planet, target: Jupiter }
+      - { id: mars, name: Mars, icon: 🔴, uses: planet, target: Mars }
+      - id: venus
+        name: Venus
+        icon: 🟡
+        uses: planet
+        target: Venus
+        when:
+          # Never far from the Sun, so it is never high in a dark sky.
+          target_height: { ideal: [25, ~], limit: [8, ~], weight: must }
+
+  - name: Deep sky
+    color: "#c9bcf5"
+    activities:
+      - id: stargazing
+        name: Stargazing
+        icon: ✨
+        hours: 2
+        light: dark
+        time: [18, 0]
+        when:
+          clouds: { ideal: [0, 15], limit: [~, 50], weight: must }
+          moonlight: { ideal: [0, 15], limit: [~, 90], weight: must }
+          temperature: { ideal: [45, 80], limit: [15, 95], weight: nice }
+      - id: milkyway
+        name: Milky Way
+        icon: 🌠
+        uses: galaxy
+        target: [17.761, -29.01]
+        hours: 2
+        when:
+          # The core stays low from the northern United States.
+          target_height: { ideal: [22, ~], limit: [8, ~], weight: must }
+      - { id: m31, name: Andromeda Galaxy, icon: 🌌, uses: galaxy, target: [0.712, 41.27] }
+      - { id: m33, name: Triangulum Galaxy, icon: 🔺, uses: galaxy, target: [1.564, 30.66] }
+      - { id: m51, name: Whirlpool Galaxy, icon: 🌀, uses: galaxy, target: [13.498, 47.20] }
+      - { id: m81, name: Bode's and Cigar galaxies, icon: 🐻, uses: galaxy, target: [9.926, 69.07] }
+      - { id: m101, name: Pinwheel Galaxy, icon: 🎡, uses: galaxy, target: [14.053, 54.35] }
+      - { id: m66, name: Leo Triplet, icon: 🦁, uses: galaxy, target: [11.338, 12.99] }
+      - { id: m45, name: Pleiades, icon: 💎, uses: galaxy, target: [3.790, 24.11] }
+      - { id: m13, name: Hercules Cluster, icon: 💪, uses: galaxy, target: [16.695, 36.46] }
+      - { id: m42, name: Orion Nebula, icon: 🏹, uses: nebula, target: [5.588, -5.39] }
+      - { id: horsehead, name: Horsehead Nebula, icon: 🐴, uses: nebula, target: [5.683, -2.46] }
+      - { id: rosette, name: Rosette Nebula, icon: 🌹, uses: nebula, target: [6.530, 4.95] }
+      - { id: m1, name: Crab Nebula, icon: 🦀, uses: nebula, target: [5.575, 22.01] }
+      - { id: heart, name: Heart Nebula, icon: 💜, uses: nebula, target: [2.545, 61.45] }
+      - { id: ngc7000, name: North America Nebula, icon: 🌎, uses: nebula, target: [20.980, 44.33] }
+      - { id: veil, name: Veil Nebula, icon: 🎐, uses: nebula, target: [20.760, 30.71] }
+      - id: m8
+        name: Lagoon Nebula
+        icon: 🌊
+        uses: nebula
+        target: [18.060, -24.38]
+        when:
+          target_height: { ideal: [28, ~], limit: [12, ~], weight: must }
+      - { id: m16, name: Eagle Nebula, icon: 🦅, uses: nebula, target: [18.313, -13.79] }
+      - { id: m27, name: Dumbbell Nebula, icon: 🔔, uses: nebula, target: [19.993, 22.72] }
+      - { id: m57, name: Ring Nebula, icon: 💍, uses: nebula, target: [18.893, 33.03] }

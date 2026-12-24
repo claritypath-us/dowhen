@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+/* ClarityPath sage and mint, from the logo. */
+@theme {
+  --color-sage: #6a8878;
+  --color-pine: #3d5247;
+  --color-mint: #eefff6;
+  --color-page: #f5f5f5;
+  --color-panel: #fdfefd;
+  --color-ink: #1a1a1a;
+  --color-muted: #59655f;
+  --color-line: #dde4e0;
+  --color-alert: #9b2c1f;
+  --font-sans: Roboto, Arial, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-page); color: var(--color-ink); font-size: 17px; line-height: 1.45; }
+  h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 500; }
+  h2 { font-size: 1.1rem; font-weight: 500; }
+  button, a, summary { cursor: pointer; }
+  input:not([type='checkbox']), select, textarea { width: 100%; min-height: 44px; border: 1px solid #aab8b0; border-radius: 0.7rem; background: var(--color-panel); padding: 0.4rem 0.8rem; }
+  :focus-visible { outline: 3px solid var(--color-sage); outline-offset: 2px; }
+}
+
+@layer components {
+  .hint { font-size: 0.9rem; color: var(--color-muted); }
+  .error { color: var(--color-alert); }
+  .panel { border-radius: 1.25rem; background: var(--color-panel); box-shadow: 0 1px 2px rgb(26 26 26 / 0.05), 0 8px 28px rgb(61 82 71 / 0.08); }
+  .btn, .btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; min-width: 44px; border-radius: 999px; padding: 0.4rem 1.2rem; font-weight: 500; white-space: nowrap; }
+  .btn { background: var(--color-pine); color: var(--color-mint); }
+  .btn:hover { background: #2f4037; }
+  .btn-quiet { background: var(--color-panel); color: var(--color-pine); border: 1px solid var(--color-line); }
+  .btn-quiet:hover { border-color: var(--color-sage); background: var(--color-mint); }
+  .btn:disabled, .btn-quiet:disabled { opacity: 0.4; cursor: default; }
+  dialog { margin: auto auto 0; width: 100%; max-width: 28rem; max-height: 90dvh; overflow-y: auto; border-radius: 1.5rem 1.5rem 0 0; background: var(--color-panel); color: var(--color-ink); padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  dialog.wide { max-width: 44rem; }
+  .field > span:first-child { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+  .chip { position: relative; display: inline-grid; place-items: center; min-height: 44px; min-width: 44px; border: 1px solid var(--color-line); border-radius: 0.8rem; padding: 0 0.6rem; cursor: pointer; }
+  .chip:hover { border-color: var(--color-sage); }
+  .chip:has(:checked) { background: var(--color-pine); color: var(--color-mint); }
+  .chip:has(:focus-visible) { outline: 3px solid var(--color-sage); outline-offset: 2px; }
+  .link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-pine); text-decoration: underline; text-underline-offset: 3px; }
+  .yaml { min-height: 18rem; font: 0.9rem/1.6 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; }
+  dialog::backdrop { background: rgb(27 35 66 / 0.5); }
+
+  /* The row behind a checkbox lights up in its group's colour. */
+  .tick { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 44px; border-radius: 0.8rem; padding: 0.25rem 0.7rem; cursor: pointer; }
+  .tick:hover { background: #eef2f0; }
+  .tick:has(:checked) { background: color-mix(in srgb, var(--tint) 45%, white); }
+  .tick:has(:focus-visible) { outline: 3px solid var(--color-sage); }
+  .tick .box { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; margin-left: auto; flex: none; border: 2px solid #9aa9a1; border-radius: 0.4rem; color: transparent; font-size: 0.85rem; font-weight: 700; }
+  .tick :checked ~ .box { border-color: var(--color-pine); background: var(--color-pine); color: var(--color-mint); }
+
+  /* A shaded stretch of ideal hours. The icon shrinks with a narrow lane. */
+  .ideal { position: absolute; overflow: hidden; container-type: inline-size; border: 1.5px solid rgb(255 255 255 / 0.85); border-radius: 0.7rem; background: var(--tint); color: var(--color-ink); box-shadow: 0 2px 8px rgb(27 35 66 / 0.18); text-align: center; }
+  .ideal .icon { display: block; padding-top: 0.2rem; font-size: min(1.35rem, 72cqw); line-height: 1.25; }
+}
+
+@media (min-width: 768px) { dialog { margin: auto; border-radius: 1.5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ideal { animation: rise 0.25s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+}
