@@ -9,8 +9,9 @@ export const session = $state<{ profile: Profile | null; problem: string }>({ pr
 /** A readable message from whatever was thrown. */
 export const message = (error: unknown): string => (error instanceof Error ? error.message : 'Something went wrong.');
 
-/** Open a profile and reopen it on the next visit. */
-export async function open(profile: Profile): Promise<void> {
+/** Open a profile and reopen it on the next visit. IndexedDB cannot store a `$state` proxy, so a plain copy is saved. */
+export async function open(chosen: Profile): Promise<void> {
+  const profile = $state.snapshot(chosen) as Profile;
   await putProfile(profile);
   await store(LAST, profile.id);
   session.profile = profile;
