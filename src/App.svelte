@@ -26,7 +26,7 @@
 
 <header class="mx-auto flex max-w-7xl items-center gap-2 px-4 pt-4 md:px-6">
   <a href="#/" class="mr-auto flex items-center gap-3" aria-label="DOWHEN, by ClarityPath">
-    <img src="{import.meta.env.BASE_URL}brand/emblem.png" alt="" class="size-11" />
+    <img src="{import.meta.env.BASE_URL}icons/icon-192.png" alt="" class="size-11 rounded-xl" />
     <span class="leading-tight"><span class="block text-xl font-bold tracking-wide text-pine">DOWHEN</span><span class="block text-xs text-muted">by ClarityPath</span></span>
   </a>
   {#if profile}

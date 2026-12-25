@@ -1,6 +1,6 @@
 // Offline support: the network wins when reachable, the cache answers otherwise.
 // Only this app's own files are cached here; forecasts are kept in IndexedDB.
-const CACHE = 'dowhen-v1';
+const CACHE = 'dowhen-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -13,7 +13,7 @@ self.addEventListener('activate', (event) => {
     const html = await page.clone().text();
     await cache.put('./', page);
     const assets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
-    await cache.addAll([...assets, 'brand/emblem.png']);
+    await cache.addAll(assets);
   })());
 });
 
